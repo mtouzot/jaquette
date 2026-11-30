@@ -1,6 +1,6 @@
 [project]
 name = "jaquette"
-version = "0.1.0"
+version = "0.2.0"
 description = "Unofficial Python client for the public MyBluray API (cover art and title search)."
 readme = "README.md"
 license = "PolyForm-Noncommercial-1.0.0"
