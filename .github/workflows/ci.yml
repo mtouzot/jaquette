@@ -76,7 +76,7 @@ jobs:
             github.ref == 'refs/heads/main' ||
             (github.event_name == 'pull_request' && github.base_ref == 'main')
           )
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: htmlcov/
@@ -89,7 +89,7 @@ jobs:
             github.ref == 'refs/heads/main' ||
             (github.event_name == 'pull_request' && github.base_ref == 'main')
           )
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: pytest-results.xml
@@ -352,7 +352,7 @@ jobs:
         run: uv build --no-sources
 
       - name: Upload packages
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: dist-packages
           path: dist/
