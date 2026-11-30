@@ -36,7 +36,9 @@ DEFAULT_TIMEOUT: float = 15.0
 DEFAULT_MAX_RETRIES: int = 2
 """Default number of retries on transient errors (429, 502, 503, 504)."""
 
-_USER_AGENT: str = f"jaquette/{_VERSION} (non-commercial use)"
+_USER_AGENT = (
+    f"jaquette/{_VERSION} (+https://github.com/mtouzot/jaquette; non-commercial use)"
+)
 _HEADERS: dict[str, str] = {"Accept": "application/json", "User-Agent": _USER_AGENT}
 _PRODUCT_PATH: str = "/api/product/{isbn}"
 _SEARCH_PATH: str = "/api/search/"  # the title is sent as the ?q= query parameter, no longer in the path
