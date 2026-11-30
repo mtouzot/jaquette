@@ -68,7 +68,7 @@ markers = ["network: calls the real MyBluray API"]
 [dependency-groups]
 dev = [
     "commitizen>=4.20.1",
-    "pre-commit>=4.7.0",
+    "prek>=0.5.12",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
