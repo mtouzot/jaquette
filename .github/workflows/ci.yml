@@ -3,12 +3,22 @@ name: CI / CD
 on:
   push:
     branches:
-      - "**"
+      - "**" # every commit pushed to any branch
     tags:
       - "v*"
+  pull_request: # every PR, including those from forks
+  schedule:
+    - cron: "17 6 * * 1" # every Monday, 06:17 UTC (default branch only)
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# A new push to the same ref cancels the run in progress.
+# Scheduled runs and releases (tags) are never cancelled.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   # JOB 0 : Quality checks
@@ -30,13 +40,19 @@ jobs:
 
   # JOB 1 : Unit tests
   tests:
+    name: tests (py${{ matrix.python }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # one failing Python version must not hide the others
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v5
 
       - name: Install uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
+          python-version: ${{ matrix.python }}
           enable-cache: true
 
       - name: Install dev dependencies
@@ -51,9 +67,11 @@ jobs:
             --cov-report=xml:coverage.xml \
             --junitxml=pytest-results.xml
 
+      # Artifact names must be unique: only the 3.15 leg uploads the reports.
       - name: Upload HTML coverage report
         if: |
           always() &&
+          matrix.python == '3.15' &&
           (
             github.ref == 'refs/heads/main' ||
             (github.event_name == 'pull_request' && github.base_ref == 'main')
@@ -66,6 +84,7 @@ jobs:
       - name: Upload test results
         if: |
           always() &&
+          matrix.python == '3.15' &&
           (
             github.ref == 'refs/heads/main' ||
             (github.event_name == 'pull_request' && github.base_ref == 'main')
@@ -123,6 +142,127 @@ jobs:
               f.write(f"## Couverture de code : {rate:.2f}%\n")
           PY
           fi
+
+  # JOB 1b : The documentation builds (no deployment), on every commit and PR
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Install docs dependencies
+        run: uv sync --locked --only-group docs
+
+      - name: Build documentation
+        run: uv run zensical build --clean
+
+  # JOB 1c : The package builds and installs, on every commit and PR
+  package-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Build package
+        run: uv build --no-sources
+
+      - name: Check package metadata
+        run: uvx twine check dist/*
+
+      - name: The wheel contains the license and the typing marker
+        run: |
+          python - <<'PY'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
+          for expected in ("py.typed", "LICENSE"):
+              assert any(n.endswith(expected) for n in names), f"{expected} missing from the wheel"
+          PY
+
+      - name: The wheel installs and runs in a clean environment
+        run: |
+          uv venv /tmp/smoke
+          uv pip install --python /tmp/smoke dist/*.whl
+          /tmp/smoke/bin/jaquette --help
+          /tmp/smoke/bin/python -c "import jaquette; print(jaquette.Client)"
+
+  # One stable name to require in the branch ruleset (Settings > Rules).
+  ci-ok:
+    name: CI passed
+    if: always()
+    needs: [lint, tests, docs-check, package-check]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any required job failed or was cancelled
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') }}" = "true" ] || \
+             [ "${{ contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            exit 1
+          fi
+
+  # ---- Scheduled / manual only: never on commits or pull requests ----
+
+  # JOB S1 : The real MyBluray API still matches the models
+  live-api:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Install dev dependencies
+        run: uv sync --locked --group dev
+
+      # -o addopts="" cancels the default "-m 'not network'".
+      - name: Run network tests
+        run: uv run pytest -m network -o addopts="" -v
+
+  # JOB S2 : A new release of a dependency does not break the library
+  latest-dependencies:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+
+      # --upgrade ignores uv.lock: resolves the newest versions allowed.
+      - name: Install the latest dependencies
+        run: uv sync --upgrade --group dev
+
+      - name: Run tests
+        run: uv run pytest
+
+  # JOB S3 : Open an issue when a scheduled run fails
+  notify:
+    if: always() && github.event_name == 'schedule'
+    needs: [ci-ok, live-api, latest-dependencies]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        if: contains(needs.*.result, 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Scheduled CI failed ($(date -u +%F))" \
+            --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
   # JOB 2 : Verify that the version tag points to a commit in main
   verify-tag:
