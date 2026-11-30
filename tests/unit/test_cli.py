@@ -6,7 +6,7 @@ import pytest
 
 from jaquette.cli import main
 
-from .helpers import PRODUCT, SEARCH_ITEM, Script, reply, search_payload
+from ..helpers import PRODUCT, SEARCH_ITEM, Script, reply, search_payload
 
 
 @pytest.fixture

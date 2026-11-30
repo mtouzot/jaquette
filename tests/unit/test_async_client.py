@@ -14,7 +14,7 @@ from jaquette import (
     RateLimitError,
 )
 
-from .helpers import PNG_SIGNATURE, PRODUCT, SEARCH_ITEM, Script, reply, search_payload
+from ..helpers import PNG_SIGNATURE, PRODUCT, SEARCH_ITEM, Script, reply, search_payload
 
 
 async def test_get_product(make_async_client):

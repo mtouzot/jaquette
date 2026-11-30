@@ -5,7 +5,7 @@ import pytest
 
 from jaquette import NetworkError, NotFoundError, RateLimitError, ServerError
 
-from .helpers import PRODUCT, Script, reply
+from ..helpers import PRODUCT, Script, reply
 
 
 def test_a_503_is_retried_then_succeeds(make_client, sleeps):

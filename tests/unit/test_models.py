@@ -6,7 +6,7 @@ import pytest
 from jaquette import ProductResponse, SearchItem, SearchResponse
 from jaquette.models import ApiErrorBody
 
-from .helpers import PNG_SIGNATURE, PRODUCT, SEARCH_ITEM, search_payload
+from ..helpers import PNG_SIGNATURE, PRODUCT, SEARCH_ITEM, search_payload
 
 
 class TestProductResponse:

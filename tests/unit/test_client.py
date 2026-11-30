@@ -22,7 +22,7 @@ from jaquette import (
     clients,
 )
 
-from .helpers import PNG_SIGNATURE, PRODUCT, SEARCH_ITEM, Script, reply, search_payload
+from ..helpers import PNG_SIGNATURE, PRODUCT, SEARCH_ITEM, Script, reply, search_payload
 
 
 def test_version_is_unknown_when_package_is_not_installed(monkeypatch):

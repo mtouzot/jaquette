@@ -58,6 +58,7 @@ def search_payload(*items: dict[str, Any], **overrides: Any) -> dict[str, Any]:
         "dvdfr_total": len(items),
         "truncated": False,
         "results": list(items),
+        "genre_facets": [],
     }
     return {**payload, **overrides}
 
