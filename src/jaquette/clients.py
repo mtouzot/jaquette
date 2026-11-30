@@ -260,7 +260,7 @@ class Client:
             NetworkError: The request could not be completed, after retries.
             InvalidResponseError: The response does not match the expected schema.
 
-        Example:
+        Examples:
             ```pycon
             >>> product = client.get_product("3333290016961")
             >>> product.title
@@ -313,7 +313,7 @@ class Client:
             NetworkError: The request could not be completed, after retries.
             InvalidResponseError: The response does not match the expected schema.
 
-        Example:
+        Examples:
             ```pycon
             >>> results = client.search("Alien", media="Blu-ray", parution_min="2015-01-01")
             >>> for item in results:
@@ -372,11 +372,11 @@ class Client:
 
         Does nothing if you passed your own ``httpx.Client`` with ``client=``:
         closing it is then up to you. Prefer the context manager, which calls
-        this method for you::
+        this method for you:
 
         ```pycon
         >>> with Client() as client:
-                ...
+        ...     product = client.get_product("3333290016961")
         ```
         """
         if self._owns_client:
@@ -471,7 +471,7 @@ class AsyncClient:
             NetworkError: The request could not be completed, after retries.
             InvalidResponseError: The response does not match the expected schema.
 
-        Example:
+        Examples:
             ```pycon
             >>> product = await client.get_product("3333290016961")
             >>> print(product.title)
@@ -522,7 +522,7 @@ class AsyncClient:
             NetworkError: The request could not be completed, after retries.
             InvalidResponseError: The response does not match the expected schema.
 
-        Example:
+        Examples:
             ```pycon
             >>> results = await client.search("Alien", media="Blu-ray", parution_min="2015-01-01")
             >>> for item in results:
@@ -581,11 +581,12 @@ class AsyncClient:
 
         Does nothing if you passed your own ``httpx.AsyncClient`` with
         ``client=``: closing it is then up to you. Prefer the async context
-        manager, which calls this method for you::
-            ```pycon
-            >>> async with AsyncClient() as client:
-                 ...
-            ```
+        manager, which calls this method for you:
+
+        ```pycon
+        >>> async with AsyncClient() as client:
+        ...     product = await client.get_product("3333290016961")
+        ```
         """
         if self._owns_client:
             await self._http.aclose()
