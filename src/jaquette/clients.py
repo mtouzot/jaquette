@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import re
 import time
 from collections.abc import Mapping, Sequence
@@ -50,6 +51,8 @@ _RETRY_STATUSES: frozenset[int] = frozenset({429, 502, 503, 504})
 _MAX_DELAY: float = 30.0  # upper bound for any wait between two attempts, in seconds
 
 T = TypeVar("T", bound=BaseModel)
+
+logger = logging.getLogger(__name__)  # "jaquette.clients"
 
 
 def _validate_isbn(value: str) -> str:
@@ -342,14 +345,25 @@ class Client:
                 if attempt >= self._max_retries:
                     raise NetworkError(str(e) or type(e).__name__) from e
                 delay = _backoff(attempt)
+                reason = type(e).__name__
             else:
                 # Success, definitive error or no retries left: return it as is.
                 if (
                     response.status_code not in _RETRY_STATUSES
                     or attempt >= self._max_retries
                 ):
+                    logger.debug("GET %s -> HTTP %d", path, response.status_code)
                     return response
                 delay = _retry_delay(response, attempt)
+                reason = f"HTTP {response.status_code}"
+            logger.debug(
+                "Retrying GET %s in %.1fs (attempt %d/%d): %s",
+                path,
+                delay,
+                attempt + 1,
+                self._max_retries,
+                reason,
+            )
             _sleep(delay)
             attempt += 1
 
@@ -540,14 +554,25 @@ class AsyncClient:
                 if attempt >= self._max_retries:
                     raise NetworkError(str(e) or type(e).__name__) from e
                 delay = _backoff(attempt)
+                reason = type(e).__name__
             else:
                 # Success, definitive error or no retries left: return it as is.
                 if (
                     response.status_code not in _RETRY_STATUSES
                     or attempt >= self._max_retries
                 ):
+                    logger.debug("GET %s -> HTTP %d", path, response.status_code)
                     return response
                 delay = _retry_delay(response, attempt)
+                reason = f"HTTP {response.status_code}"
+            logger.debug(
+                "Retrying GET %s in %.1fs (attempt %d/%d): %s",
+                path,
+                delay,
+                attempt + 1,
+                self._max_retries,
+                reason,
+            )
             await _async_sleep(delay)
             attempt += 1
 

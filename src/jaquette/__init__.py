@@ -1,3 +1,4 @@
+import logging
 from importlib.metadata import PackageNotFoundError, version
 
 from .cli import main
@@ -15,6 +16,8 @@ from .exceptions import (
     ServerError,
 )
 from .models import ProductResponse, SearchItem, SearchResponse
+
+logging.getLogger("jaquette").addHandler(logging.NullHandler())
 
 try:
     __version__ = version("jaquette")
