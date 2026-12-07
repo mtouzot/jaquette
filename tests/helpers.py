@@ -16,6 +16,7 @@ PRODUCT: dict[str, Any] = {
     "annee": "2008",
     "description": "Walter White, 50 ans, est professeur de chimie...",
     "image": "https://images.example/cover.jpg",
+    "images": ["https://images.epagine.fr/5298/529876c88590b26470b6a8f19bb0955a_1.jpg"],
     "categorie": "Série",
     "duree": "3070 mn",
     "sortie": "5 Octobre 2022",
@@ -32,6 +33,7 @@ PRODUCT: dict[str, Any] = {
     "date_sortie": "20/01/2008",
     "date_parution": "05/10/2022",
     "genres": ["Drame"],
+    "provider": "dvdfr",
     "source": "https://www.dvdfr.com/dvd/3333290016961-breaking-bad/",
 }
 
