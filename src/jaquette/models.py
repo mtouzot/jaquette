@@ -25,6 +25,9 @@ class ProductResponse(_ApiModel):
     image: HttpUrl
     """URL of the cover art, e.g. ``"https://images.epagine.fr/5298/529876c88590b26470b6a8f19bb0955a_1_v.jpg"``."""
 
+    images: list[HttpUrl] = Field(default_factory=list)
+    """Selected cover: front, back, and additional images, e.g. ``["https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=3453270029511&couverture=1&taille=originale", "https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=3453270029511&couverture=4&taille=originale"]``."""
+
     categorie: str
     """DVDFr category, e.g. ``"Série"``."""
 
@@ -72,6 +75,9 @@ class ProductResponse(_ApiModel):
 
     genres: list[str] = Field(default_factory=list)
     """Genres (rayons DVDFr), e.g. ``["Drame"]``."""
+
+    provider: str
+    """Source cited for this fact sheet, e.g. ``"DVDFr"``, ``"bnf"``, ``"fnac"``, ``"momox"``, ``"gibert"``."""
 
     source: HttpUrl
     """DVDFr product page URL, e.g. ``"https://www.dvdfr.com/dvd/3333290016961-breaking-bad-integrale-de-la-serie/"``."""
