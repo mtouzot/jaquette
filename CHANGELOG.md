@@ -1,3 +1,9 @@
+## v0.3.0 (2026-12-07)
+
+### Feat
+
+- **models**: expose images and provider
+
 ## v0.2.0 (2026-11-30)
 
 ### Feat
