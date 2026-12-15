@@ -61,6 +61,7 @@ jobs:
       - name: Run tests and generate coverage
         run: |
           uv run pytest \
+            -m "" \
             --cov=src/jaquette \
             --cov-report=term-missing \
             --cov-report=html:htmlcov \
@@ -245,7 +246,7 @@ jobs:
         run: uv sync --upgrade --group dev
 
       - name: Run tests
-        run: uv run pytest
+        run: uv run pytest -m ""
 
   # JOB S3 : Open an issue when a scheduled run fails
   notify:
