@@ -1,3 +1,9 @@
+## v0.3.1 (2026-12-15)
+
+### Fix
+
+- **models**: categorie was added to SearchItem causing live-api tests failing on CI
+
 ## v0.3.0 (2026-12-07)
 
 ### Feat
