@@ -50,6 +50,7 @@ SEARCH_ITEM: dict[str, Any] = {
     "genres": ["Drame"],
     "url": "https://www.dvdfr.com/dvd/3333290016961-breaking-bad/",
     "source": "https://www.dvdfr.com/dvd/3333290016961-breaking-bad/",
+    "categorie": "Série",
 }
 
 

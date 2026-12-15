@@ -122,6 +122,9 @@ class SearchItem(_ApiModel):
     source: HttpUrl
     """URL of the DVDFr page for this edition, e.g. ``"https://www.dvdfr.com/dvd/3333290016961-breaking-bad-integrale-de-la-serie/"``."""
 
+    categorie: str
+    """DVDFr category, e.g. ``"Série"``."""
+
 
 class SearchResponse(_ApiModel):
     """Search results by title (GET /api/search/{query}).
