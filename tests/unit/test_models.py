@@ -41,6 +41,12 @@ class TestProductResponse:
     def test_the_barcode_is_left_out_of_repr(self):
         assert "barcode" not in repr(ProductResponse.model_validate(PRODUCT))
 
+    def test_product_values_survive_parsing(self):
+        product = ProductResponse.model_validate(PRODUCT)
+        dumped = product.model_dump(mode="json")
+        assert dumped.pop("barcode").strip() == PRODUCT["barcode"]
+        assert dumped == {k: v for k, v in PRODUCT.items() if k != "barcode"}
+
     def test_the_barcode_round_trips_through_json(self):
         product = ProductResponse.model_validate(PRODUCT)
         again = ProductResponse.model_validate_json(product.model_dump_json())
@@ -93,3 +99,8 @@ def test_every_field_is_documented(model):
         name for name, field in model.model_fields.items() if not field.description
     ]
     assert not undocumented, f"{model.__name__}: no docstring for {undocumented}"
+
+
+def test_fixtures_cover_every_model_field():
+    assert set(PRODUCT) == set(ProductResponse.model_fields)
+    assert set(SEARCH_ITEM) == set(SearchItem.model_fields)
