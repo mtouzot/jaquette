@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from jaquette import Client, NotFoundError
+from jaquette import Client, NotFoundError, ServerError
 
 from ..helpers import PRODUCT, SEARCH_ITEM, search_payload
 
@@ -47,6 +47,11 @@ def test_media_filter_only_returns_that_media(client):
     assert {item.media for item in results} <= {"Blu-ray"}
 
 
+@pytest.mark.xfail(
+    raises=ServerError,
+    strict=True,
+    reason="mybluray.fr renvoie 500 au lieu de 404 pour un EAN inconnu",
+)
 def test_an_unknown_barcode_is_not_found(client):
     with pytest.raises(NotFoundError):
         client.get_product("9999999999999")
